@@ -1,9 +1,20 @@
 #!/bin/bash
 cd "$(dirname "$0")"
 
+# Install Node.js if missing
+if ! command -v node &>/dev/null; then
+  echo ""
+  echo "  Node.js not found. Installing via Homebrew..."
+  if ! command -v brew &>/dev/null; then
+    echo "  Installing Homebrew first..."
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  fi
+  brew install node
+fi
+
 # Install deps if needed
 if [ ! -d "node_modules" ]; then
-  echo "Installing dependencies..."
+  echo "  Installing dependencies..."
   npm install
   npx playwright install chromium
 fi
@@ -12,7 +23,6 @@ fi
 BATCH=""
 for dir in expenses/batch*/; do
   [ ! -d "$dir" ] && continue
-  # Check if there are PDFs not yet in submitted/
   pdfs=$(find "$dir" -maxdepth 1 -name "*.pdf" 2>/dev/null | head -1)
   if [ -n "$pdfs" ]; then
     BATCH="$dir"

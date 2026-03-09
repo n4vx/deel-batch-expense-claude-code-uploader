@@ -4,53 +4,30 @@ Deel makes you submit expenses one by one. This tool lets you batch submit them 
 
 Uses [Claude Code](https://claude.ai/claude-code) to read your receipts and [Playwright](https://playwright.dev/) to automate the Deel UI.
 
-## Quick start (one click)
+## Quick start
 
-1. Drop your PDF receipts into `expenses/batch1/`
-2. Double-click **`submit.command`** (macOS) or run `./submit.command`
-3. Claude Code reads your receipts, shows a summary table, and asks to submit
-4. Confirm — done
+1. Install [Claude Code](https://docs.anthropic.com/en/docs/claude-code) if you don't have it
+2. Clone this repo
+3. Drop your PDF receipts into `expenses/batch1/`
+4. Double-click **`submit.command`** (macOS) or run `./submit.command`
+5. Claude reads your receipts, shows you a summary with totals, asks to confirm
+6. Say yes — it submits everything to Deel
 
-On first run it installs dependencies and opens a browser for you to log into Deel once.
-
-## Manual usage
-
-If you prefer step by step:
-
-```bash
-# Setup
-npm install
-npx playwright install chromium
-
-# 1. Drop receipts
-#    Put PDFs in expenses/batch1/
-
-# 2. Generate manifest (in Claude Code)
-#    > Read the PDFs in expenses/batch1/ and create a manifest.json
-
-# 3. Submit
-node submit-expenses.mjs expenses/batch1
-```
-
-### First run
-
-On the first run, a Chromium window opens and you'll need to **log into Deel**. Your session is saved in `.browser-data/` so you only need to do this once.
+Everything else is handled automatically — Node.js, dependencies, browser setup. On first run a browser opens for you to log into Deel once, after that it remembers your session.
 
 ## How it works
 
-1. Uploads each PDF to Deel's expense form
-2. Waits for Deel's AI to analyze the receipt
-3. Clicks "Apply suggestions" to auto-fill the form
-4. Submits the expense
-5. Retries up to 3 times if Deel's AI is slow
+1. Claude Code reads each PDF receipt and extracts the details
+2. Shows you a table with dates, descriptions, amounts, and totals
+3. On confirmation, Playwright opens Deel and submits each receipt
+4. Deel's own AI parses the receipts, the tool clicks "Apply suggestions" and submits
+5. Retries automatically if Deel's AI is slow (it often is)
+6. Submitted files are moved to a `submitted/` subfolder
 
-## Requirements
-
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI (`claude`)
-- Node.js
+Everything runs locally on your machine. No server, no third party.
 
 ## Notes
 
-- Works with any receipt PDFs — Grab, taxis, flights, whatever Deel accepts
-- Deel's AI is flaky sometimes, the retry mechanism handles it
+- Works with any receipt PDFs — rideshare, taxis, flights, whatever Deel accepts
+- macOS only for now (the `.command` launcher). The script itself works anywhere with Node.js
 - The `CLAUDE.md` file gives Claude Code context about the project so future sessions work smoothly
