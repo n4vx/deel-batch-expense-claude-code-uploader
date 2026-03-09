@@ -1,0 +1,14 @@
+{
+  "name": "deel-expense-submitter",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Batch submit expense receipts to Deel using Claude Code + Playwright",
+  "scripts": {
+    "submit": "node submit-expenses.mjs"
+  },
+  "keywords": ["deel", "expenses", "automation", "playwright"],
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "^1.58.2"
+  }
+}
