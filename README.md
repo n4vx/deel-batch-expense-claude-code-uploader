@@ -4,60 +4,33 @@ Deel makes you submit expenses one by one. This tool lets you batch submit them 
 
 Uses [Claude Code](https://claude.ai/claude-code) to read your receipts and [Playwright](https://playwright.dev/) to automate the Deel UI.
 
-## Setup
+## Quick start (one click)
+
+1. Drop your PDF receipts into `expenses/batch1/`
+2. Double-click **`submit.command`** (macOS) or run `./submit.command`
+3. Claude Code reads your receipts, shows a summary table, and asks to submit
+4. Confirm — done
+
+On first run it installs dependencies and opens a browser for you to log into Deel once.
+
+## Manual usage
+
+If you prefer step by step:
 
 ```bash
+# Setup
 npm install
 npx playwright install chromium
-```
 
-## Usage
+# 1. Drop receipts
+#    Put PDFs in expenses/batch1/
 
-### 1. Drop your receipts
+# 2. Generate manifest (in Claude Code)
+#    > Read the PDFs in expenses/batch1/ and create a manifest.json
 
-Put your PDF receipts in a batch folder:
-
-```
-expenses/batch1/
-  receipt1.pdf
-  receipt2.pdf
-  ...
-```
-
-### 2. Generate the manifest
-
-Open Claude Code in this folder and ask it to read your receipts:
-
-```
-> Read the PDFs in expenses/batch1/ and create a manifest.json
-```
-
-Claude reads each PDF and generates `expenses/batch1/manifest.json`:
-
-```json
-[
-  {
-    "filename": "receipt1.pdf",
-    "date": "23 February 2026",
-    "route": "Origin → Destination",
-    "amount": 13.29,
-    "currency": "SGD"
-  }
-]
-```
-
-### 3. Submit the batch
-
-```bash
+# 3. Submit
 node submit-expenses.mjs expenses/batch1
 ```
-
-The script will:
-- Show a summary table with all receipts and totals
-- Ask you to confirm before submitting
-- Open a browser and submit each receipt to Deel
-- Move submitted files to `expenses/batch1/submitted/`
-- Leave the browser open so you can verify on Deel
 
 ### First run
 
@@ -70,6 +43,11 @@ On the first run, a Chromium window opens and you'll need to **log into Deel**. 
 3. Clicks "Apply suggestions" to auto-fill the form
 4. Submits the expense
 5. Retries up to 3 times if Deel's AI is slow
+
+## Requirements
+
+- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI (`claude`)
+- Node.js
 
 ## Notes
 
